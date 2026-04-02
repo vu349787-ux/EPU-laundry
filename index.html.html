@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Giặt Sấy 24/7 — KTX EPU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & ROOT ===== */
+:root {
+  --teal:#1D9E75; --teal-light:#E1F5EE; --teal-dark:#0F6E56;
+  --amber:#EF9F27; --amber-light:#FAEEDA;
+  --red:#E24B4A; --red-light:#FCEBEB;
+  --blue:#378ADD; --blue-light:#E6F1FB;
+  --gray-100:#F1EFE8; --gray-200:#D3D1C7;
+  --gray-500:#888780; --gray-700:#444441; --gray-900:#2C2C2A;
+  --white:#FFFFFF; --bg:#F8F7F4;
+  --nav-h:68px; --header-h:58px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',-apple-system,sans-serif;background:var(--bg);color:var(--gray-900);display:flex;flex-direction:column}
+
+/* ===== LOGIN SCREEN ===== */
+#login-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(155deg,var(--teal-dark) 0%,var(--teal) 50%,#2AB583 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;transition:opacity .4s,transform .4s;
+}
+#login-screen.hide{opacity:0;transform:scale(1.05);pointer-events:none}
+.login-logo{font-size:56px;margin-bottom:1.5rem;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.login-card{background:var(--white);border-radius:20px;padding:2rem;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-card h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--gray-900);margin-bottom:.3rem}
+.login-card p{font-size:13px;color:var(--gray-500);margin-bottom:1.5rem}
+.login-field{margin-bottom:1rem}
+.login-field label{font-size:12px;font-weight:600;color:var(--gray-700);letter-spacing:.03em;text-transform:uppercase;display:block;margin-bottom:.4rem}
+.login-field input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--gray-200);border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s;
+  background:var(--bg);color:var(--gray-900);
+}
+.login-field input:focus{border-color:var(--teal);background:var(--white)}
+.login-field input::placeholder{color:var(--gray-500)}
+.login-btn{
+  width:100%;padding:14px;background:var(--teal);color:white;
+  border:none;border-radius:12px;font-family:'Syne',sans-serif;
+  font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.5rem;
+}
+.login-btn:hover{background:var(--teal-dark)}
+.login-btn:active{transform:scale(.98)}
+.login-error{font-size:12px;color:var(--red);margin-top:.5rem;display:none}
+.login-error.show{display:block}
+.login-footer{margin-top:1rem;font-size:12px;color:var(--gray-500);text-align:center}
+
+/* ===== OFFLINE BANNER ===== */
+#offline-banner{
+  display:none;background:#FEF2F2;border-bottom:1px solid #FECACA;
+  padding:8px 1rem;font-size:12px;color:#7F1D1D;text-align:center;font-weight:500;
+  position:relative;z-index:50;flex-shrink:0;
+}
+#offline-banner.show{display:block}
+
+/* ===== HEADER ===== */
+header{
+  background:var(--white);border-bottom:1.5px solid var(--gray-200);
+  height:var(--header-h);display:flex;align-items:center;justify-content:space-between;
+  padding:0 1rem;position:sticky;top:0;z-index:100;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:8px;min-width:0}
+.logo-icon{width:34px;height:34px;background:var(--teal);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.logo-text{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--gray-900);line-height:1.1;white-space:nowrap}
+.logo-text span{color:var(--teal)}
+.logo-sub{font-size:9px;font-weight:400;color:var(--gray-500);letter-spacing:.05em}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.user-chip{
+  display:flex;align-items:center;gap:6px;background:var(--teal-light);
+  border:1px solid #9FE1CB;border-radius:20px;padding:5px 10px;cursor:pointer;
+  max-width:140px;overflow:hidden;
+}
+.user-chip .avatar{
+  width:22px;height:22px;background:var(--teal);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:white;flex-shrink:0;
+}
+.user-chip .uname{font-size:12px;font-weight:600;color:var(--teal-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conn-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse-g 2s ease infinite;flex-shrink:0}
+.conn-dot.offline{background:var(--red);animation:none}
+@keyframes pulse-g{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+.notif-btn{width:34px;height:34px;background:var(--teal-light);border:none;border-radius:9px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.notif-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid white;display:none}
+.notif-dot.show{display:block}
+
+/* ===== SCROLL AREA ===== */
+#scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + var(--safe-bottom))}
+
+/* ===== BOTTOM NAVIGATION ===== */
+#bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:var(--white);border-top:1.5px solid var(--gray-200);
+  height:calc(var(--nav-h) + var(--safe-bottom));
+  display:flex;align-items:flex-start;padding-top:4px;
+  padding-bottom:var(--safe-bottom);
+}
+.bnav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;padding:8px 4px;border:none;background:none;
+  font-family:'DM Sans',sans-serif;cursor:pointer;
+  transition:all .15s;position:relative;
+}
+.bnav-icon{font-size:20px;line-height:1;transition:transform .2s}
+.bnav-label{font-size:10px;font-weight:500;color:var(--gray-500);transition:color .15s;letter-spacing:.02em}
+.bnav-item.active .bnav-label{color:var(--teal);font-weight:600}
+.bnav-item.active .bnav-icon{transform:scale(1.15)}
+.bnav-badge{
+  position:absolute;top:6px;right:calc(50% - 18px);
+  background:var(--teal);color:white;
+  font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;
+}
+
+/* ===== PAGES ===== */
+main{padding:1rem;max-width:800px;margin:0 auto;width:100%}
+.page{display:none}.page.active{display:block}
+
+/* ===== SUMMARY BAR ===== */
+.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.sum-card{background:var(--white);border:1px solid var(--gray-200);border-radius:10px;padding:10px;text-align:center}
+.sum-card .snum{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--teal)}
+.sum-card .slabel{font-size:10px;color:var(--gray-500);margin-top:1px}
+
+/* ===== MACHINE CARDS ===== */
+.machines-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem;margin-bottom:1rem}
+.mc{
+  background:var(--white);border:1.5px solid var(--gray-200);
+  border-radius:14px;padding:1rem;transition:all .2s;
+  display:flex;flex-direction:column;gap:.5rem;cursor:default;
+}
+.mc.idle:hover{border-color:var(--teal);box-shadow:0 4px 16px rgba(29,158,117,.1)}
+.mc.running{border-color:var(--teal);background:#FAFFFE}
+.mc.done-alert{border-color:var(--amber);background:#FFFDF5;animation:pulse-amber 2s ease-in-out infinite}
+.mc.error{border-color:var(--red);background:var(--red-light)}
+.mc.penalty{border-color:var(--red);background:#FFF5F5}
+@keyframes pulse-amber{0%,100%{box-shadow:0 0 0 0 rgba(239,159,39,.2)}50%{box-shadow:0 0 0 8px rgba(239,159,39,0)}}
+.mc-header{display:flex;align-items:center;justify-content:space-between}
+.mc-id{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--gray-700)}
+.status-dot{width:9px;height:9px;border-radius:50%;background:var(--gray-200);flex-shrink:0}
+.status-dot.running{background:var(--teal);animation:blink 1.5s ease infinite}
+.status-dot.done{background:var(--amber)}
+.status-dot.error{background:var(--red)}
+.status-dot.penalty{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.mc-timer{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--gray-900);text-align:center;letter-spacing:-1px;line-height:1}
+.mc-timer.running{color:var(--teal)}
+.mc-timer.done{color:var(--amber)}
+.mc-timer.error{color:var(--red);font-size:22px}
+.mc-timer.idle{color:var(--gray-200);font-size:22px;font-weight:700}
+.mc-progress{height:4px;background:var(--gray-100);border-radius:2px;overflow:hidden}
+.mc-progress-bar{height:100%;background:var(--teal);border-radius:2px;transition:width 1s linear;width:0}
+.mc-progress-bar.done{background:var(--amber)}
+.mc-user{font-size:11px;color:var(--gray-700);font-weight:500;display:flex;align-items:center;gap:5px;min-height:16px}
+.mc-user .badge{font-size:9px;background:var(--teal-light);color:var(--teal-dark);padding:1px 6px;border-radius:8px;font-weight:700;flex-shrink:0}
+.mc-user .badge.penalty-badge{background:var(--red-light);color:var(--red)}
+.mc-sub{font-size:10px;color:var(--gray-500);text-align:center}
+.mc-btn{
+  width:100%;padding:9px;border:none;border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .15s;letter-spacing:.01em;
+}
+.mc-btn.select{background:var(--teal);color:white}
+.mc-btn.select:hover{background:var(--teal-dark)}
+.mc-btn.select:active{transform:scale(.97)}
+.mc-btn.report{background:var(--red-light);color:var(--red);border:1px solid var(--red)}
+.mc-btn.report:hover{background:var(--red);color:white}
+.mc-btn.done-ok{background:var(--amber-light);color:#633806;border:1px solid var(--amber)}
+.mc-btn.cancel{background:var(--gray-100);color:var(--gray-700);border:1px solid var(--gray-200);font-size:11px;padding:7px}
+
+/* ===== SECTION TITLE ===== */
+.section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+
+/* ===== PRICING PAGE ===== */
+.price-hero{background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-radius:14px;padding:1.5rem;color:white;margin-bottom:1.25rem;position:relative;overflow:hidden}
+.price-hero::after{content:'💰';position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:56px;opacity:.18}
+.price-hero h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:.3rem}
+.price-hero p{font-size:13px;opacity:.85;max-width:280px}
+.hero-badges{display:flex;gap:6px;margin-top:.75rem;flex-wrap:wrap}
+.hero-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 10px;font-size:11px}
+.price-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem}
+.price-card{background:var(--white);border:1.5px solid var(--gray-200);border-radius:12px;padding:1rem;position:relative;overflow:hidden;cursor:pointer;transition:all .2s}
+.price-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 6px 20px rgba(29,158,117,.12)}
+.price-card.featured{border-color:var(--teal);background:var(--teal-light)}
+.price-card.featured::before{content:'⭐ PHỔ BIẾN';position:absolute;top:10px;right:-2px;background:var(--teal);color:white;font-size:8px;font-weight:700;padding:2px 8px;border-radius:4px 0 0 4px;letter-spacing:.05em}
+.pc-icon{font-size:24px;margin-bottom:.5rem}
+.pc-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:2px}
+.pc-desc{font-size:11px;color:var(--gray-500);margin-bottom:.75rem;line-height:1.4}
+.pc-price{display:flex;align-items:baseline;gap:2px}
+.pc-price .amount{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--teal)}
+.pc-price .unit{font-size:11px;color:var(--gray-500)}
+.pc-price .from{font-size:10px;color:var(--gray-500);margin-bottom:1px}
+.pc-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:.5rem}
+.ptag{background:var(--gray-100);color:var(--gray-700);font-size:9px;font-weight:600;padding:2px 6px;border-radius:8px}
+.ptag.green{background:var(--teal-light);color:var(--teal-dark)}
+.ptag.amber{background:var(--amber-light);color:#633806}
+.price-note{background:var(--amber-light);border:1px solid #F5CC7A;border-radius:10px;padding:10px 14px;display:flex;gap:8px;font-size:12px;color:#633806;margin-bottom:1.25rem;line-height:1.5}
+.payment-section{background:var(--white);border:1px solid var(--gray-200);border-radius:12px;padding:1rem;margin-bottom:1.25rem}
+.pm-methods{display:flex;gap:8px;flex-wrap:wrap;margin-top:.75rem}
+.pm-item{display:flex;align-items:center;gap:6px;background:var(--gray-100);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:500;flex:1;min-width:100px}
+.pm-icon{font-size:20px}
+.pm-name{font-size:12px;font-weight:600;color:var(--gray-900);line-height:1.2}
+.pm-sub{font-size:10px;color:var(--gray-500)}
+
+/* ===== CHAT PAGE ===== */
+.chat-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:calc(100dvh - var(--header-h) - var(--nav-h) - 2rem)}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;gap:10px;background:var(--teal);color:white;flex-shrink:0}
+.ai-avatar{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.chat-head-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.chat-head-status{font-size:10px;opacity:.8;display:flex;align-items:center;gap:4px}
+.chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg{max-width:82%;padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.5}
+.msg.bot{background:var(--gray-100);color:var(--gray-900);border-radius:4px 10px 10px 10px;align-self:flex-start}
+.msg.user{background:var(--teal);color:white;border-radius:10px 4px 10px 10px;align-self:flex-end}
+.msg-time{font-size:9px;color:var(--gray-500);margin-top:3px}
+.msg.user .msg-time{text-align:right;color:rgba(255,255,255,.7)}
+.typing-indicator{display:flex;gap:3px;align-items:center;padding:9px 13px;background:var(--gray-100);border-radius:4px 10px 10px 10px;align-self:flex-start;width:fit-content}
+.dot-anim{width:6px;height:6px;background:var(--gray-500);border-radius:50%;animation:bounce 1.2s ease infinite}
+.dot-anim:nth-child(2){animation-delay:.2s}.dot-anim:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.chat-suggestions{padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--gray-100);background:var(--white);flex-shrink:0}
+.chip{padding:5px 10px;background:var(--teal-light);color:var(--teal-dark);border:1px solid #9FE1CB;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s}
+.chip:hover{background:var(--teal);color:white;border-color:var(--teal)}
+.chat-input-area{padding:10px;border-top:1px solid var(--gray-200);display:flex;gap:7px;background:var(--white);flex-shrink:0}
+.chat-input{flex:1;padding:9px 12px;border:1px solid var(--gray-200);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;background:var(--bg)}
+.chat-input:focus{border-color:var(--teal);background:var(--white)}
+.chat-send{width:36px;height:36px;background:var(--teal);color:white;border:none;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.chat-send:hover{background:var(--teal-dark)}
+.chat-send:disabled{opacity:.5;cursor:not-allowed}
+
+/* ===== ACCOUNT PAGE ===== */
+.acc-card{background:var(--white);border:1px solid var(--gray-200);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.acc-hero{display:flex;align-items:center;gap:14px;margin-bottom:1rem}
+.acc-avatar{width:56px;height:56px;background:var(--teal);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;font-family:'Syne',sans-serif;flex-shrink:0}
+.acc-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.acc-id{font-size:12px;color:var(--gray-500);margin-top:2px}
+.acc-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--gray-100);font-size:13px}
+.acc-row:first-child{border-top:none}
+.acc-label{color:var(--gray-500)}
+.acc-value{font-weight:500;color:var(--gray-900)}
+.logout-btn{width:100%;padding:12px;background:var(--red-light);color:var(--red);border:1px solid var(--red);border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.5rem}
+.logout-btn:hover{background:var(--red);color:white}
+.notif-toggle-btn{width:100%;padding:12px;background:var(--teal-light);color:var(--teal-dark);border:1px solid var(--teal);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:.75rem}
+.notif-toggle-btn:hover{background:var(--teal);color:white}
+
+/* ===== MODALS ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.sheet{background:var(--white);border-radius:20px 20px 0 0;padding:1.5rem 1.25rem;width:100%;max-width:520px;animation:slideUp .25s ease;max-height:90dvh;overflow-y:auto;position:relative}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:0 auto 1.25rem}
+.sheet-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:.3rem}
+.sheet-sub{font-size:13px;color:var(--gray-500);margin-bottom:1.25rem}
+
+/* Booking modal */
+.service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:1.25rem}
+.svc-btn{
+  background:var(--gray-100);border:2px solid transparent;border-radius:12px;
+  padding:.75rem;cursor:pointer;transition:all .15s;text-align:left;
+}
+.svc-btn.active{border-color:var(--teal);background:var(--teal-light)}
+.svc-btn .svc-icon{font-size:20px;margin-bottom:.35rem}
+.svc-btn .svc-name{font-size:12px;font-weight:700;color:var(--gray-900);font-family:'Syne',sans-serif}
+.svc-btn .svc-price{font-size:14px;font-weight:800;color:var(--teal);font-family:'Syne',sans-serif;margin-top:.15rem}
+.svc-btn .svc-time{font-size:10px;color:var(--gray-500);margin-top:1px}
+.book-summary{background:var(--gray-100);border-radius:10px;padding:.75rem 1rem;margin-bottom:1.25rem;font-size:13px;display:flex;flex-direction:column;gap:5px}
+.book-sum-row{display:flex;justify-content:space-between;align-items:center}
+.book-sum-row .label{color:var(--gray-500)}
+.book-sum-row .val{font-weight:600;color:var(--gray-900)}
+.book-sum-row .val.price{color:var(--teal);font-size:16px;font-weight:800;font-family:'Syne',sans-serif}
+.pay-btn{
+  width:100%;padding:14px;background:var(--teal);color:white;
+  border:none;border-radius:12px;font-family:'Syne',sans-serif;
+  font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.pay-btn:hover{background:var(--teal-dark)}
+.pay-btn:active{transform:scale(.98)}
+.pay-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* QR Payment modal */
+.qr-screen{text-align:center}
+.qr-machine-badge{display:inline-block;background:var(--teal);color:white;font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;font-family:'Syne',sans-serif;margin-bottom:1rem}
+.qr-amount{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--teal);margin-bottom:.25rem}
+.qr-desc{font-size:12px;color:var(--gray-500);margin-bottom:1.25rem}
+#qr-canvas{border:1px solid var(--gray-200);border-radius:12px;margin:0 auto 1rem;display:block;background:white}
+.qr-methods{display:flex;gap:8px;justify-content:center;margin-bottom:1.25rem;flex-wrap:wrap}
+.qr-method{display:flex;align-items:center;gap:6px;background:var(--gray-100);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600}
+.confirm-pay-btn{
+  width:100%;padding:14px;background:var(--teal);color:white;
+  border:none;border-radius:12px;font-family:'Syne',sans-serif;
+  font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;margin-bottom:.75rem;
+}
+.confirm-pay-btn:hover{background:var(--teal-dark)}
+.confirm-pay-btn:active{transform:scale(.98)}
+.cancel-pay-btn{width:100%;padding:11px;background:var(--gray-100);color:var(--gray-700);border:1px solid var(--gray-200);border-radius:12px;font-size:13px;font-weight:600;cursor:pointer}
+
+/* Error report modal */
+.err-options{display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem}
+.err-opt{display:flex;align-items:center;gap:10px;padding:.75rem;background:var(--gray-100);border:2px solid transparent;border-radius:10px;cursor:pointer;font-size:13px;transition:all .15s}
+.err-opt.active{border-color:var(--red);background:var(--red-light)}
+.err-opt .eico{font-size:20px;flex-shrink:0}
+.send-report-btn{width:100%;padding:13px;background:var(--red);color:white;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+.send-report-btn:hover{background:#c03939}
+
+/* Pickup late warning */
+.pickup-warn{display:none;margin-top:.5rem;background:var(--red-light);border:1px solid var(--red);border-radius:8px;padding:7px 10px;font-size:11px;color:var(--red);line-height:1.4}
+.pickup-warn.show{display:block}
+.pickup-timer{font-weight:700}
+
+/* ===== TOAST ===== */
+#toast-container{position:fixed;bottom:calc(var(--nav-h) + .75rem + var(--safe-bottom));right:.75rem;display:flex;flex-direction:column;gap:7px;z-index:1000;max-width:280px}
+.toast{background:var(--gray-900);color:white;padding:10px 14px;border-radius:10px;font-size:12px;animation:toastIn .25s ease;box-shadow:0 4px 20px rgba(0,0,0,.25);word-wrap:break-word}
+.toast.success{background:var(--teal-dark)}
+.toast.warning{background:#7A5200}
+.toast.error{background:#6B1E1E}
+.toast.info{background:#1E3A6B}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:400px){
+  .machines-grid{grid-template-columns:1fr 1fr}
+  .summary-bar{grid-template-columns:repeat(2,1fr)}
+  .mc-timer{font-size:32px}
+  .price-cards{grid-template-columns:1fr}
+  .pm-methods{flex-direction:column}
+}
+@media(min-width:600px){
+  main{padding:1.25rem 1.5rem}
+  .machines-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen">
+  <div class="login-logo">🫧</div>
+  <div class="login-card">
+    <h2>Đăng nhập</h2>
+    <p>Nhập mã sinh viên và tên để sử dụng tiệm giặt KTX EPU</p>
+    <div class="login-field">
+      <label>Mã sinh viên</label>
+      <input type="text" id="inp-student-id" placeholder="VD: 2251012345" maxlength="20" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Họ và tên</label>
+      <input type="text" id="inp-student-name" placeholder="VD: Nguyễn Văn A" maxlength="50" autocomplete="name">
+    </div>
+    <div class="login-error" id="login-error">⚠️ Vui lòng nhập đầy đủ mã sinh viên và họ tên!</div>
+    <button class="login-btn" onclick="doLogin()">Vào tiệm giặt 🫧</button>
+    <p class="login-footer">Dữ liệu được lưu trên thiết bị của bạn</p>
+  </div>
+</div>
+
+<!-- ===== OFFLINE BANNER ===== -->
+<div id="offline-banner">⚠️ Mất kết nối mạng — chatbot AI tạm thời không khả dụng. Các tính năng khác vẫn hoạt động bình thường.</div>
+
+<!-- ===== HEADER ===== -->
+<header id="app-header" style="display:none">
+  <div class="logo">
+    <div class="logo-icon">🫧</div>
+    <div>
+      <div class="logo-text">Giặt <span>Sấy</span> 24/7</div>
+      <div class="logo-sub">KTX EPU</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="conn-dot" id="conn-dot"></div>
+    <div class="user-chip" id="user-chip" onclick="switchPage('account')">
+      <div class="avatar" id="user-avatar">?</div>
+      <span class="uname" id="user-display-name">...</span>
+    </div>
+    <button class="notif-btn" id="notif-btn" onclick="requestNotifPermission()">
+      🔔<div class="notif-dot" id="notif-dot"></div>
+    </button>
+  </div>
+</header>
+
+<!-- ===== SCROLL AREA ===== -->
+<div id="scroll-area" style="display:none">
+  <main>
+
+    <!-- PAGE: MACHINES -->
+    <div class="page active" id="page-machines">
+      <div class="summary-bar">
+        <div class="sum-card"><div class="snum" id="s-free">6</div><div class="slabel">Máy trống</div></div>
+        <div class="sum-card"><div class="snum" id="s-run" style="color:var(--blue)">0</div><div class="slabel">Đang chạy</div></div>
+        <div class="sum-card"><div class="snum" id="s-done" style="color:var(--amber)">0</div><div class="slabel">Xong rồi</div></div>
+        <div class="sum-card"><div class="snum" id="s-err" style="color:var(--red)">0</div><div class="slabel">Lỗi</div></div>
+      </div>
+      <div class="section-title">🌀 Trạng thái máy giặt</div>
+      <div class="machines-grid" id="machines-grid"></div>
+      <div style="background:var(--teal-light);border:1px solid #9FE1CB;border-radius:10px;padding:.75rem 1rem;font-size:12px;color:var(--teal-dark);display:flex;gap:8px;">
+        <span>💡</span>
+        <span>Dữ liệu cập nhật thực tế — nếu bạn mở trên nhiều tab/thiết bị, trạng thái tự đồng bộ tức thì.</span>
+      </div>
+    </div>
+
+    <!-- PAGE: PRICING -->
+    <div class="page" id="page-pricing">
+      <div class="price-hero">
+        <h2>💰 Bảng giá dịch vụ</h2>
+        <p>Thanh toán 100% QR — không nhận tiền mặt. Giá ổn định, không phụ thu.</p>
+        <div class="hero-badges">
+          <div class="hero-badge">📱 MoMo / ZaloPay</div>
+          <div class="hero-badge">🏦 Chuyển khoản</div>
+          <div class="hero-badge">⚡ Tức thì</div>
+        </div>
+      </div>
+      <div class="price-cards">
+        <div class="price-card"><div class="pc-icon">👕</div><div class="pc-name">Giặt thường</div><div class="pc-desc">Chỉ giặt, không sấy.</div><div class="pc-price"><div><div class="from">Từ</div><div class="amount">25.000</div></div><div class="unit">đ</div></div><div class="pc-tags"><span class="ptag">Dưới 5kg</span><span class="ptag green">~45 phút</span></div></div>
+        <div class="price-card featured"><div class="pc-icon">✨</div><div class="pc-name">Giặt + Sấy</div><div class="pc-desc">Giặt sạch, sấy khô ngay.</div><div class="pc-price"><div><div class="from">Từ</div><div class="amount">40.000</div></div><div class="unit">đ</div></div><div class="pc-tags"><span class="ptag">Dưới 5kg</span><span class="ptag green">~60 phút</span></div></div>
+        <div class="price-card"><div class="pc-icon">🏋️</div><div class="pc-name">Tải tối đa</div><div class="pc-desc">Giặt đầy máy 13kg.</div><div class="pc-price"><div><div class="from">Từ</div><div class="amount">50.000</div></div><div class="unit">đ</div></div><div class="pc-tags"><span class="ptag">Tối đa 13kg</span><span class="ptag green">~60 phút</span></div></div>
+        <div class="price-card"><div class="pc-icon">💨</div><div class="pc-name">Sấy riêng</div><div class="pc-desc">Chỉ sấy — đồ đã giặt sẵn.</div><div class="pc-price"><div><div class="from">Từ</div><div class="amount">15.000</div></div><div class="unit">đ</div></div><div class="pc-tags"><span class="ptag">Linh hoạt</span><span class="ptag green">~30 phút</span></div></div>
+        <div class="price-card"><div class="pc-icon">🎓</div><div class="pc-name">Combo SV</div><div class="pc-desc">Giặt + sấy + nước xả vải.</div><div class="pc-price"><div><div class="from">Chỉ</div><div class="amount">45.000</div></div><div class="unit">đ</div></div><div class="pc-tags"><span class="ptag amber">⭐ Tiết kiệm</span><span class="ptag green">Dưới 5kg</span></div></div>
+        <div class="price-card"><div class="pc-icon">🛏️</div><div class="pc-name">Chăn ga gối</div><div class="pc-desc">Đồ gia dụng lớn. Tuỳ kg.</div><div class="pc-price"><div><div class="from">Từ</div><div class="amount">45.000</div></div><div class="unit">đ</div></div><div class="pc-tags"><span class="ptag">Tuỳ tải</span><span class="ptag green">60–90 phút</span></div></div>
+      </div>
+      <div class="price-note"><span>⚠️</span><div>Giá theo tải thực tế. Không giặt vest, áo dài, cashmere. Mỗi máy chỉ phục vụ <strong>1 khách</strong>.</div></div>
+      <div class="section-title">💳 Thanh toán</div>
+      <div class="payment-section">
+        <div style="font-size:12px;color:var(--gray-500);margin-bottom:4px;">Tiệm <strong>không nhận tiền mặt</strong>. Thanh toán qua:</div>
+        <div class="pm-methods">
+          <div class="pm-item"><div class="pm-icon">💜</div><div><div class="pm-name">MoMo</div><div class="pm-sub">Quét QR tại máy</div></div></div>
+          <div class="pm-item"><div class="pm-icon">💙</div><div><div class="pm-name">ZaloPay</div><div class="pm-sub">Quét QR tại máy</div></div></div>
+          <div class="pm-item"><div class="pm-icon">🏦</div><div><div class="pm-name">Internet Banking</div><div class="pm-sub">Chuyển khoản</div></div></div>
+        </div>
+      </div>
+      <div style="background:var(--white);border:1px solid var(--gray-200);border-radius:12px;padding:1rem;display:grid;gap:10px;font-size:13px;">
+        <div style="display:flex;align-items:flex-start;gap:8px;"><span style="font-size:16px;">📍</span><div><div style="font-weight:600;margin-bottom:2px;">Khu KTX EPU</div><div style="font-size:11px;color:var(--gray-500);">Gần Học viện Kỹ thuật Quân sự & Cao đẳng Du lịch</div></div></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">🕐</span><div><div style="font-weight:600;">Mở cửa 24/7</div><div style="font-size:11px;color:var(--gray-500);">Không người trực — tự phục vụ hoàn toàn</div></div></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">📶</span><div><div style="font-weight:600;">WiFi miễn phí</div><div style="font-size:11px;color:var(--gray-500);">Lướt mạng trong khi đợi đồ</div></div></div>
+        <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">📷</span><div><div style="font-weight:600;">Camera 24/7</div><div style="font-size:11px;color:var(--gray-500);">An toàn, giám sát liên tục</div></div></div>
+      </div>
+    </div>
+
+    <!-- PAGE: CHAT -->
+    <div class="page" id="page-chat">
+      <div class="chat-wrap" id="chat-wrap">
+        <div class="chat-head">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="chat-head-name">Trợ lý AI Giặt Sấy</div>
+            <div class="chat-head-status"><span style="width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block;animation:pulse-g 2s ease infinite"></span> Sẵn sàng hỗ trợ</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg bot">Xin chào! 👋 Mình là trợ lý AI của tiệm Giặt Sấy 24/7. Hỏi gì mình cũng giải đáp — giá cả, cách sử dụng, hay báo sự cố nhé!<div class="msg-time">Bây giờ</div></div>
+        </div>
+        <div class="chat-suggestions" id="chat-suggestions">
+          <span class="chip" onclick="quickAsk('Bảng giá giặt sấy?')">💰 Bảng giá</span>
+          <span class="chip" onclick="quickAsk('Máy giặt bị lỗi thì làm sao?')">🔧 Máy lỗi</span>
+          <span class="chip" onclick="quickAsk('Tôi quên lấy đồ khi máy xong thì sao?')">⏰ Quên lấy đồ</span>
+          <span class="chip" onclick="quickAsk('Có thể giặt chăn không?')">🛏️ Giặt chăn</span>
+          <span class="chip" onclick="quickAsk('Mất đồ thì báo ai?')">📞 Mất đồ</span>
+        </div>
+        <div class="chat-input-area">
+          <input class="chat-input" id="chat-input" placeholder="Hỏi về tiệm giặt..." onkeydown="handleChatKey(event)" autocomplete="off">
+          <button class="chat-send" id="send-btn" onclick="sendMessage()">↑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: ACCOUNT -->
+    <div class="page" id="page-account">
+      <div class="acc-card" id="acc-card">
+        <div class="acc-hero">
+          <div class="acc-avatar" id="acc-avatar">?</div>
+          <div>
+            <div class="acc-name" id="acc-name">...</div>
+            <div class="acc-id" id="acc-student-id">Mã SV: ...</div>
+          </div>
+        </div>
+        <div class="acc-row"><span class="acc-label">Trạng thái</span><span class="acc-value" style="color:var(--teal)">✅ Đã đăng nhập</span></div>
+        <div class="acc-row"><span class="acc-label">Phiên đăng nhập</span><span class="acc-value" id="acc-login-time">--</span></div>
+        <div class="acc-row" id="acc-machine-row" style="display:none"><span class="acc-label">Máy đang dùng</span><span class="acc-value" id="acc-machine-val" style="color:var(--teal)">--</span></div>
+      </div>
+      <button class="notif-toggle-btn" onclick="requestNotifPermission()">🔔 Bật thông báo khi giặt xong</button>
+      <div class="acc-card">
+        <div class="section-title">⚙️ Thiết lập</div>
+        <div class="acc-row"><span class="acc-label">Phiên bản</span><span class="acc-value">v2.0 Production</span></div>
+        <div class="acc-row"><span class="acc-label">Real-time sync</span><span class="acc-value" style="color:var(--teal)">✅ BroadcastChannel</span></div>
+        <div class="acc-row"><span class="acc-label">Server time sync</span><span class="acc-value" style="color:var(--teal)">✅ Đồng bộ</span></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Đăng xuất</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== BOTTOM NAVIGATION ===== -->
+<nav id="bottom-nav" style="display:none">
+  <button class="bnav-item active" id="bnav-machines" onclick="switchPage('machines')">
+    <span class="bnav-icon">🌀</span>
+    <span class="bnav-label">Máy giặt</span>
+    <span class="bnav-badge" id="bnav-free-badge">6</span>
+  </button>
+  <button class="bnav-item" id="bnav-pricing" onclick="switchPage('pricing')">
+    <span class="bnav-icon">💰</span>
+    <span class="bnav-label">Bảng giá</span>
+  </button>
+  <button class="bnav-item" id="bnav-chat" onclick="switchPage('chat')">
+    <span class="bnav-icon">💬</span>
+    <span class="bnav-label">Trợ lý AI</span>
+  </button>
+  <button class="bnav-item" id="bnav-account" onclick="switchPage('account')">
+    <span class="bnav-icon">👤</span>
+    <span class="bnav-label">Tài khoản</span>
+  </button>
+</nav>
+
+<!-- ===== MODAL: BOOKING ===== -->
+<div class="modal-overlay" id="modal-booking" onclick="closeBookingIfBg(event)">
+  <div class="sheet" id="sheet-booking">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="book-title">Chọn dịch vụ</div>
+    <div class="sheet-sub" id="book-sub">Máy đang trống và sẵn sàng phục vụ</div>
+    <div class="service-grid" id="service-grid">
+      <button class="svc-btn" onclick="selectService('wash')" id="svc-wash">
+        <div class="svc-icon">👕</div>
+        <div class="svc-name">Giặt thường</div>
+        <div class="svc-price">25.000đ</div>
+        <div class="svc-time">~45 phút</div>
+      </button>
+      <button class="svc-btn active" onclick="selectService('wash_dry')" id="svc-wash_dry">
+        <div class="svc-icon">✨</div>
+        <div class="svc-name">Giặt + Sấy</div>
+        <div class="svc-price">40.000đ</div>
+        <div class="svc-time">~60 phút</div>
+      </button>
+      <button class="svc-btn" onclick="selectService('dry')" id="svc-dry">
+        <div class="svc-icon">💨</div>
+        <div class="svc-name">Sấy riêng</div>
+        <div class="svc-price">15.000đ</div>
+        <div class="svc-time">~30 phút</div>
+      </button>
+      <button class="svc-btn" onclick="selectService('combo')" id="svc-combo">
+        <div class="svc-icon">🎓</div>
+        <div class="svc-name">Combo SV</div>
+        <div class="svc-price">45.000đ</div>
+        <div class="svc-time">~60 phút</div>
+      </button>
+    </div>
+    <div class="book-summary">
+      <div class="book-sum-row"><span class="label">Người dùng</span><span class="val" id="book-user-name">--</span></div>
+      <div class="book-sum-row"><span class="label">Máy số</span><span class="val" id="book-machine-num">--</span></div>
+      <div class="book-sum-row"><span class="label">Thời gian</span><span class="val" id="book-duration">60 phút</span></div>
+      <div class="book-sum-row"><span class="label">Thanh toán</span><span class="val price" id="book-price">40.000đ</span></div>
+    </div>
+    <button class="pay-btn" id="pay-btn" onclick="openQRPayment()">💳 Thanh toán ngay</button>
+  </div>
+</div>
+
+<!-- ===== MODAL: QR PAYMENT ===== -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="qr-screen">
+      <div class="qr-machine-badge" id="qr-machine-badge">Máy số 01</div>
+      <div class="qr-amount" id="qr-amount">40.000đ</div>
+      <div class="qr-desc" id="qr-desc">Giặt + Sấy · 60 phút · Nguyễn Văn A</div>
+      <canvas id="qr-canvas" width="200" height="200"></canvas>
+      <div class="qr-methods">
+        <div class="qr-method">💜 MoMo</div>
+        <div class="qr-method">💙 ZaloPay</div>
+        <div class="qr-method">🏦 Banking</div>
+      </div>
+      <div style="font-size:11px;color:var(--gray-500);margin-bottom:1rem;background:var(--gray-100);border-radius:8px;padding:.5rem .75rem;">
+        Nội dung chuyển khoản: <strong id="qr-transfer-content">GIAT01-SV-COMBO</strong>
+      </div>
+      <button class="confirm-pay-btn" id="confirm-pay-btn" onclick="confirmPayment()">✅ Đã thanh toán — Bắt đầu giặt!</button>
+      <button class="cancel-pay-btn" onclick="closeQR()">↩ Quay lại chọn dịch vụ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ERROR REPORT ===== -->
+<div class="modal-overlay" id="modal-error">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🔧 Báo lỗi máy</div>
+    <div class="sheet-sub" id="err-machine-label">Máy số 01</div>
+    <div class="err-options" id="err-options">
+      <div class="err-opt active" onclick="selectError(this,'Máy không khởi động được')"><div class="eico">⚡</div><div>Máy không khởi động được</div></div>
+      <div class="err-opt" onclick="selectError(this,'Máy đang phát ra tiếng ồn lạ')"><div class="eico">📢</div><div>Phát ra tiếng ồn lạ</div></div>
+      <div class="err-opt" onclick="selectError(this,'Máy rò rỉ nước')"><div class="eico">💧</div><div>Rò rỉ nước</div></div>
+      <div class="err-opt" onclick="selectError(this,'Máy bị kẹt cửa')"><div class="eico">🚪</div><div>Kẹt cửa, không mở được</div></div>
+      <div class="err-opt" onclick="selectError(this,'Sự cố thanh toán')"><div class="eico">💳</div><div>Đã thanh toán nhưng máy không chạy</div></div>
+      <div class="err-opt" onclick="selectError(this,'Lỗi khác')"><div class="eico">❓</div><div>Lỗi khác</div></div>
+    </div>
+    <button class="send-report-btn" onclick="sendErrorReport()">📤 Gửi báo cáo lỗi</button>
+    <button style="width:100%;padding:10px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:10px;font-size:12px;cursor:pointer;margin-top:.5rem" onclick="closeModal('modal-error')">Hủy</button>
+  </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+// STATE & CONSTANTS
+// ============================================================
+const APP_KEY = 'laundry_v2';
+const BC_NAME = 'laundry_rt_v2';
+const PICKUP_WARN_MS = 15 * 60 * 1000;   // 15 min after done → warning
+const PICKUP_PENALTY_MS = 30 * 60 * 1000; // 30 min after done → penalty
+
+const SERVICES = {
+  wash:     { name:'Giặt thường',  price:25000, duration:45, icon:'👕' },
+  wash_dry: { name:'Giặt + Sấy',  price:40000, duration:60, icon:'✨' },
+  dry:      { name:'Sấy riêng',   price:15000, duration:30, icon:'💨' },
+  combo:    { name:'Combo SV',    price:45000, duration:60, icon:'🎓' },
+};
+
+// Server time sync (offset in ms; in production, fetch from /api/time)
+let serverOffset = 0;
+function getServerNow() { return Date.now() + serverOffset; }
+
+// Global state
+let currentUser = null;
+let pendingMachineIdx = -1;
+let pendingService = 'wash_dry';
+let selectedErrMsg = 'Máy không khởi động được';
+let pendingErrMachineIdx = -1;
+let masterTickInterval = null;
+let bc = null;
+
+// Machine state
+let machines = Array.from({ length: 6 }, (_, i) => ({
+  id: i + 1,
+  status: 'idle',    // idle | running | done | error
+  user: null,        // { name, studentId }
+  startedAt: null,   // server timestamp
+  endTime: null,     // absolute end timestamp (server-synced)
+  duration: 0,       // minutes
+  service: null,
+  price: 0,
+  errorMsg: null,    // error description
+}));
+
+// ============================================================
+// SERVER TIME SYNC
+// ============================================================
+async function syncServerTime() {
+  try {
+    // In production: const r = await fetch('/api/time'); const { t } = await r.json();
+    // serverOffset = t - Date.now();
+    serverOffset = 0; // simulated
+  } catch(e) {}
+}
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function serializeMachines() {
+  return machines.map(m => ({
+    id: m.id, status: m.status, user: m.user,
+    startedAt: m.startedAt, endTime: m.endTime,
+    duration: m.duration, service: m.service,
+    price: m.price, errorMsg: m.errorMsg,
+  }));
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(APP_KEY + '_machines', JSON.stringify(serializeMachines()));
+    localStorage.setItem(APP_KEY + '_ts', String(getServerNow()));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(APP_KEY + '_machines');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    saved.forEach((s, i) => {
+      if (!machines[i]) return;
+      machines[i].status    = s.status || 'idle';
+      machines[i].user      = s.user || null;
+      machines[i].startedAt = s.startedAt || null;
+      machines[i].endTime   = s.endTime || null;
+      machines[i].duration  = s.duration || 0;
+      machines[i].service   = s.service || null;
+      machines[i].price     = s.price || 0;
+      machines[i].errorMsg  = s.errorMsg || null;
+      // Fix stale states: if endTime has passed and status=running, mark done
+      if (s.status === 'running' && s.endTime && s.endTime < getServerNow()) {
+        machines[i].status = 'done';
+      }
+    });
+  } catch(e) {}
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function loadUser() {
+  try {
+    const u = localStorage.getItem(APP_KEY + '_user');
+    if (u) currentUser = JSON.parse(u);
+  } catch(e) {}
+}
+
+function doLogin() {
+  const sid = document.getElementById('inp-student-id').value.trim();
+  const sname = document.getElementById('inp-student-name').value.trim();
+  const err = document.getElementById('login-error');
+  if (!sid || !sname) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+  currentUser = { studentId: sid, name: sname, loginTime: getServerNow() };
+  try { localStorage.setItem(APP_KEY + '_user', JSON.stringify(currentUser)); } catch(e) {}
+  document.getElementById('login-screen').classList.add('hide');
+  setTimeout(showApp, 400);
+}
+
+function doLogout() {
+  if (!confirm('Đăng xuất? Các máy bạn đang dùng vẫn tiếp tục chạy.')) return;
+  currentUser = null;
+  try { localStorage.removeItem(APP_KEY + '_user'); } catch(e) {}
+  location.reload();
+}
+
+function showApp() {
+  document.getElementById('app-header').style.display = '';
+  document.getElementById('scroll-area').style.display = '';
+  document.getElementById('bottom-nav').style.display = '';
+  updateUserUI();
+  init();
+}
+
+function updateUserUI() {
+  if (!currentUser) return;
+  const initial = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('user-avatar').textContent = initial;
+  document.getElementById('user-display-name').textContent = currentUser.name.split(' ').pop();
+  document.getElementById('acc-avatar').textContent = initial;
+  document.getElementById('acc-name').textContent = currentUser.name;
+  document.getElementById('acc-student-id').textContent = 'Mã SV: ' + currentUser.studentId;
+  const loginDt = new Date(currentUser.loginTime || Date.now());
+  document.getElementById('acc-login-time').textContent = loginDt.toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  const pg = document.getElementById('page-' + name);
+  const bn = document.getElementById('bnav-' + name);
+  if (pg) pg.classList.add('active');
+  if (bn) bn.classList.add('active');
+  document.getElementById('scroll-area').scrollTop = 0;
+  // Resize chat dynamically
+  if (name === 'chat') setTimeout(scrollChat, 100);
+}
+
+// ============================================================
+// REAL-TIME MACHINE TIMER (SERVER-SYNCED)
+// ============================================================
+function getMachineRemaining(m) {
+  if (!m.endTime || m.status !== 'running') return 0;
+  return Math.max(0, Math.ceil((m.endTime - getServerNow()) / 1000));
+}
+
+function getPickupOvertime(m) {
+  if (m.status !== 'done' || !m.endTime) return -1;
+  return Math.max(0, Math.floor((getServerNow() - m.endTime) / 1000));
+}
+
+function formatTime(secs) {
+  const m = Math.floor(secs / 60), s = secs % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function fmtPrice(n) {
+  return n.toLocaleString('vi-VN') + 'đ';
+}
+
+// Master tick — runs every second, updates timers without full re-render
+function masterTick() {
+  const now = getServerNow();
+  let needRender = false;
+
+  machines.forEach((m, i) => {
+    if (m.status === 'running') {
+      const rem = getMachineRemaining(m);
+      // Update timer display in-place
+      const timerEl = document.getElementById('mc-timer-' + i);
+      const progEl  = document.getElementById('mc-prog-' + i);
+      const subEl   = document.getElementById('mc-sub-' + i);
+      if (timerEl) timerEl.textContent = formatTime(rem);
+      if (progEl && m.endTime && m.startedAt) {
+        const total = m.endTime - m.startedAt;
+        const elapsed = now - m.startedAt;
+        progEl.style.width = Math.min(100, Math.round(elapsed / total * 100)) + '%';
+      }
+      if (subEl) subEl.textContent = 'Còn ' + Math.ceil(rem / 60) + ' phút';
+      // Transition to done
+      if (rem === 0) {
+        m.status = 'done';
+        needRender = true;
+        saveState();
+        broadcastUpdate();
+        browserNotify('🔔 Máy số ' + m.id + ' xong rồi!', 'Hãy xuống lấy đồ sớm để không bị phạt nhé!');
+        showToast('🔔 Máy ' + m.id + ' đã giặt xong!', 'warning');
+        playBeep();
+        markNotifDot(true);
+      }
+    } else if (m.status === 'done') {
+      const overtime = getPickupOvertime(m);
+      const warnEl = document.getElementById('mc-pickup-warn-' + i);
+      const subEl  = document.getElementById('mc-sub-' + i);
+      if (overtime >= 0) {
+        const mins = Math.floor(overtime / 60);
+        if (warnEl) {
+          if (overtime >= PICKUP_WARN_MS / 1000) {
+            warnEl.classList.add('show');
+            const penMins = Math.floor((PICKUP_PENALTY_MS / 1000 - overtime) / 60);
+            if (overtime < PICKUP_PENALTY_MS / 1000) {
+              warnEl.innerHTML = '⚠️ Máy đã xong <strong>' + mins + ' phút</strong>. Lấy đồ ra ngay! Còn <strong class="pickup-timer">' + Math.max(0, Math.ceil((PICKUP_PENALTY_MS/1000 - overtime)/60)) + ' phút</strong> trước khi bị phạt.';
+            } else {
+              // Penalty time
+              warnEl.innerHTML = '🚫 Đã quá giờ <strong>' + mins + ' phút</strong>! Máy bị ghi nhận vi phạm.';
+              warnEl.style.background = 'var(--red)';
+              warnEl.style.color = 'white';
+              if (m.status !== 'penalty') needRender = true;
+              m.status = 'penalty';
+            }
+          } else {
+            warnEl.classList.remove('show');
+          }
+        }
+        if (subEl && overtime < PICKUP_WARN_MS/1000) subEl.textContent = 'Đã xong ' + mins + ' phút trước';
+      }
+    }
+  });
+
+  if (needRender) renderMachines();
+}
+
+// ============================================================
+// BROADCASTCHANNEL — CROSS-TAB REAL-TIME SYNC
+// ============================================================
+function setupBroadcastChannel() {
+  try {
+    bc = new BroadcastChannel(BC_NAME);
+    bc.onmessage = (e) => {
+      if (e.data?.type === 'MACHINES_UPDATE') {
+        applyExternalUpdate(e.data.machines);
+        renderMachines();
+        updateSummary();
+        showToast('🔄 Trạng thái máy đã được cập nhật', 'info');
+      }
+    };
+  } catch(ex) { bc = null; }
+}
+
+function broadcastUpdate() {
+  if (bc) {
+    try { bc.postMessage({ type: 'MACHINES_UPDATE', machines: serializeMachines(), ts: getServerNow() }); }
+    catch(e) {}
+  }
+  saveState();
+}
+
+function applyExternalUpdate(extMachines) {
+  extMachines.forEach((ext, i) => {
+    if (!machines[i]) return;
+    // Only overwrite if external is newer (use endTime as heuristic)
+    const m = machines[i];
+    m.status    = ext.status;
+    m.user      = ext.user;
+    m.startedAt = ext.startedAt;
+    m.endTime   = ext.endTime;
+    m.duration  = ext.duration;
+    m.service   = ext.service;
+    m.price     = ext.price;
+    m.errorMsg  = ext.errorMsg;
+  });
+}
+
+// ============================================================
+// MACHINE OPERATIONS
+// ============================================================
+function openBooking(idx) {
+  if (!currentUser) return showToast('⚠️ Vui lòng đăng nhập trước!', 'error');
+  if (machines[idx].status !== 'idle') return;
+  pendingMachineIdx = idx;
+  pendingService = 'wash_dry';
+  document.getElementById('book-title').textContent = 'Máy số 0' + machines[idx].id + ' — Chọn dịch vụ';
+  document.getElementById('book-sub').textContent = 'Máy đang trống, sẵn sàng phục vụ';
+  document.getElementById('book-user-name').textContent = currentUser.name;
+  document.getElementById('book-machine-num').textContent = '0' + machines[idx].id;
+  selectService('wash_dry');
+  openModal('modal-booking');
+}
+
+function selectService(svcKey) {
+  pendingService = svcKey;
+  document.querySelectorAll('.svc-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('svc-' + svcKey)?.classList.add('active');
+  const svc = SERVICES[svcKey];
+  document.getElementById('book-duration').textContent = svc.duration + ' phút';
+  document.getElementById('book-price').textContent = fmtPrice(svc.price);
+}
+
+function openQRPayment() {
+  if (pendingMachineIdx < 0) return;
+  const svc = SERVICES[pendingService];
+  const m = machines[pendingMachineIdx];
+  document.getElementById('qr-machine-badge').textContent = 'Máy số 0' + m.id;
+  document.getElementById('qr-amount').textContent = fmtPrice(svc.price);
+  document.getElementById('qr-desc').textContent = svc.name + ' · ' + svc.duration + ' phút · ' + currentUser.name;
+  document.getElementById('qr-transfer-content').textContent = 'GIAT0' + m.id + '-' + currentUser.studentId;
+  drawFakeQR();
+  closeModal('modal-booking');
+  openModal('modal-qr');
+}
+
+function confirmPayment() {
+  if (pendingMachineIdx < 0 || !currentUser) return;
+  const i = pendingMachineIdx;
+  const svc = SERVICES[pendingService];
+  const now = getServerNow();
+  machines[i].status    = 'running';
+  machines[i].user      = { name: currentUser.name, studentId: currentUser.studentId };
+  machines[i].startedAt = now;
+  machines[i].endTime   = now + svc.duration * 60 * 1000;
+  machines[i].duration  = svc.duration;
+  machines[i].service   = pendingService;
+  machines[i].price     = svc.price;
+  machines[i].errorMsg  = null;
+  closeModal('modal-qr');
+  broadcastUpdate();
+  renderMachines();
+  updateSummary();
+  switchPage('machines');
+  showToast('🌀 Máy 0' + machines[i].id + ' đã bắt đầu! ' + svc.duration + ' phút.', 'success');
+  playBeep();
+  updateAccMachineRow();
+}
+
+function openErrorModal(idx) {
+  pendingErrMachineIdx = idx;
+  document.getElementById('err-machine-label').textContent = 'Máy số 0' + machines[idx].id;
+  selectedErrMsg = 'Máy không khởi động được';
+  document.querySelectorAll('.err-opt').forEach((el, j) => el.classList.toggle('active', j === 0));
+  openModal('modal-error');
+}
+
+function selectError(el, msg) {
+  selectedErrMsg = msg;
+  document.querySelectorAll('.err-opt').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function sendErrorReport() {
+  if (pendingErrMachineIdx < 0) return;
+  const i = pendingErrMachineIdx;
+  machines[i].status   = 'error';
+  machines[i].errorMsg = selectedErrMsg;
+  closeModal('modal-error');
+  broadcastUpdate();
+  renderMachines();
+  updateSummary();
+  showToast('📤 Báo lỗi đã được gửi! Quản lý sẽ xử lý sớm nhất.', 'warning');
+}
+
+function clearDoneMachine(idx) {
+  machines[idx].status    = 'idle';
+  machines[idx].user      = null;
+  machines[idx].startedAt = null;
+  machines[idx].endTime   = null;
+  machines[idx].duration  = 0;
+  machines[idx].service   = null;
+  machines[idx].price     = 0;
+  broadcastUpdate();
+  renderMachines();
+  updateSummary();
+  showToast('✅ Máy 0' + machines[idx].id + ' đã được dọn trống!', 'success');
+  updateAccMachineRow();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderMachines() {
+  const grid = document.getElementById('machines-grid');
+  grid.innerHTML = machines.map((m, i) => {
+    const rem  = getMachineRemaining(m);
+    const svc  = m.service ? SERVICES[m.service] : null;
+    const isMyMachine = currentUser && m.user?.studentId === currentUser.studentId;
+
+    if (m.status === 'idle') {
+      return `<div class="mc idle">
+        <div class="mc-header">
+          <span class="mc-id">Máy 0${m.id}</span>
+          <span class="status-dot"></span>
+        </div>
+        <div class="mc-timer idle">TRỐNG</div>
+        <div class="mc-progress"><div class="mc-progress-bar" style="width:0%"></div></div>
+        <div class="mc-user"></div>
+        <div class="mc-sub">Sẵn sàng phục vụ</div>
+        <button class="mc-btn select" onclick="openBooking(${i})">Chọn máy này</button>
+      </div>`;
+    }
+
+    if (m.status === 'running') {
+      const total = m.endTime && m.startedAt ? m.endTime - m.startedAt : 1;
+      const elapsed = Math.max(0, getServerNow() - (m.startedAt || 0));
+      const pct = Math.min(100, Math.round(elapsed / total * 100));
+      const userBadge = isMyMachine ? '<span class="badge">Bạn đang dùng</span>' : '';
+      return `<div class="mc running">
+        <div class="mc-header">
+          <span class="mc-id">Máy 0${m.id}</span>
+          <span class="status-dot running"></span>
+        </div>
+        <div class="mc-timer running" id="mc-timer-${i}">${formatTime(rem)}</div>
+        <div class="mc-progress"><div class="mc-progress-bar" id="mc-prog-${i}" style="width:${pct}%"></div></div>
+        <div class="mc-user">${userBadge} ${m.user?.name || 'Không rõ'}</div>
+        <div class="mc-sub" id="mc-sub-${i}">Còn ${Math.ceil(rem/60)} phút</div>
+        ${isMyMachine ? `<button class="mc-btn report" onclick="openErrorModal(${i})">⚠️ Báo lỗi</button>` : ''}
+      </div>`;
+    }
+
+    if (m.status === 'done') {
+      const overtime = getPickupOvertime(m);
+      const overMins = Math.floor(overtime / 60);
+      const isLate = overtime >= PICKUP_WARN_MS / 1000;
+      const userBadge = isMyMachine ? '<span class="badge">Máy của bạn</span>' : '';
+      return `<div class="mc done-alert">
+        <div class="mc-header">
+          <span class="mc-id">Máy 0${m.id}</span>
+          <span class="status-dot done"></span>
+        </div>
+        <div class="mc-timer done">XONG!</div>
+        <div class="mc-progress"><div class="mc-progress-bar done" style="width:100%"></div></div>
+        <div class="mc-user">${userBadge} ${m.user?.name || 'Không rõ'}</div>
+        <div class="mc-sub" id="mc-sub-${i}">Đã xong ${overMins} phút trước</div>
+        <div class="pickup-warn ${isLate ? 'show' : ''}" id="mc-pickup-warn-${i}">⚠️ Quá ${overMins} phút! Lấy đồ ra ngay kẻo bị phạt.</div>
+        ${isMyMachine ? `<button class="mc-btn done-ok" onclick="clearDoneMachine(${i})">✅ Đã lấy đồ xong</button>` : ''}
+      </div>`;
+    }
+
+    if (m.status === 'penalty') {
+      const overtime = getPickupOvertime(m);
+      const overMins = Math.floor(overtime / 60);
+      return `<div class="mc penalty">
+        <div class="mc-header">
+          <span class="mc-id">Máy 0${m.id}</span>
+          <span class="status-dot penalty"></span>
+        </div>
+        <div class="mc-timer error">VI PHẠM</div>
+        <div class="mc-progress"><div class="mc-progress-bar done" style="width:100%;background:var(--red)"></div></div>
+        <div class="mc-user"><span class="badge penalty-badge">Vi phạm</span> ${m.user?.name || 'Không rõ'}</div>
+        <div class="mc-sub" id="mc-sub-${i}">Chưa lấy đồ sau ${overMins} phút</div>
+        ${isMyMachine ? `<button class="mc-btn done-ok" onclick="clearDoneMachine(${i})">✅ Đã lấy đồ xong</button>` : ''}
+      </div>`;
+    }
+
+    if (m.status === 'error') {
+      return `<div class="mc error">
+        <div class="mc-header">
+          <span class="mc-id">Máy 0${m.id}</span>
+          <span class="status-dot error"></span>
+        </div>
+        <div class="mc-timer error">LỖI</div>
+        <div class="mc-progress"><div class="mc-progress-bar" style="width:100%;background:var(--red)"></div></div>
+        <div class="mc-user" style="color:var(--red)">${m.errorMsg || 'Máy đang bị lỗi'}</div>
+        <div class="mc-sub">Quản lý đã được thông báo</div>
+        <button class="mc-btn cancel" onclick="openErrorModal(${i})">📤 Cập nhật lỗi</button>
+      </div>`;
+    }
+
+    return '';
+  }).join('');
+}
+
+function updateSummary() {
+  const free  = machines.filter(m => m.status === 'idle').length;
+  const run   = machines.filter(m => m.status === 'running').length;
+  const done  = machines.filter(m => m.status === 'done' || m.status === 'penalty').length;
+  const err   = machines.filter(m => m.status === 'error').length;
+  document.getElementById('s-free').textContent = free;
+  document.getElementById('s-run').textContent  = run;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-err').textContent  = err;
+  document.getElementById('bnav-free-badge').textContent = free;
+  document.getElementById('bnav-free-badge').style.display = free > 0 ? '' : 'none';
+}
+
+function updateAccMachineRow() {
+  if (!currentUser) return;
+  const myMachine = machines.find(m => m.user?.studentId === currentUser.studentId && m.status === 'running');
+  const row = document.getElementById('acc-machine-row');
+  const val = document.getElementById('acc-machine-val');
+  if (myMachine) {
+    row.style.display = '';
+    val.textContent = 'Máy 0' + myMachine.id + ' · ' + SERVICES[myMachine.service]?.name;
+  } else {
+    row.style.display = 'none';
+  }
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeBookingIfBg(e) { if (e.target.id === 'modal-booking') closeModal('modal-booking'); }
+function closeQR() { closeModal('modal-qr'); openModal('modal-booking'); }
+
+// ============================================================
+// FAKE QR CODE (decorative)
+// ============================================================
+function drawFakeQR() {
+  const canvas = document.getElementById('qr-canvas');
+  const ctx = canvas.getContext('2d');
+  const sz = 200, cell = 8;
+  ctx.clearRect(0, 0, sz, sz);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, sz, sz);
+  // deterministic pattern from machine + user
+  const seed = (pendingMachineIdx + 1) * 7 + currentUser.studentId.charCodeAt(0);
+  const lcg = (n) => (1664525 * n + 1013904223) & 0xFFFFFFFF;
+  let rng = seed;
+  ctx.fillStyle = '#111';
+  for (let r = 0; r < sz / cell; r++) {
+    for (let c = 0; c < sz / cell; c++) {
+      rng = lcg(rng);
+      if ((rng >>> 16) % 3 !== 0) {
+        ctx.fillRect(c * cell, r * cell, cell, cell);
+      }
+    }
+  }
+  // Draw corner squares (QR finder patterns)
+  const drawCorner = (x, y) => {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(x, y, 7*cell, 7*cell);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x+cell, y+cell, 5*cell, 5*cell);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(x+2*cell, y+2*cell, 3*cell, 3*cell);
+  };
+  drawCorner(0, 0);
+  drawCorner(sz-7*cell, 0);
+  drawCorner(0, sz-7*cell);
+  // White border
+  ctx.strokeStyle = '#1D9E75';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, sz-4, sz-4);
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+function requestNotifPermission() {
+  if (!('Notification' in window)) {
+    showToast('Trình duyệt không hỗ trợ thông báo', 'error'); return;
+  }
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') {
+      showToast('🔔 Thông báo đã được bật!', 'success');
+      markNotifDot(false);
+    } else {
+      showToast('⚠️ Bạn chưa cấp quyền thông báo', 'warning');
+    }
+  });
+}
+
+function browserNotify(title, body) {
+  if (Notification.permission === 'granted') {
+    try { new Notification(title, { body, icon: '/favicon.ico' }); } catch(e) {}
+  }
+}
+
+function markNotifDot(show) {
+  document.getElementById('notif-dot').classList.toggle('show', show);
+}
+
+// ============================================================
+// TOAST & SOUND
+// ============================================================
+function showToast(msg, type = '') {
+  const ct = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  ct.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transition = 'opacity .3s';
+    setTimeout(() => t.remove(), 300);
+  }, 4000);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .5);
+    osc.start(); osc.stop(ctx.currentTime + .5);
+  } catch(e) {}
+}
+
+// ============================================================
+// CHAT AI (Claude)
+// ============================================================
+const SYSTEM_PROMPT = `Bạn là trợ lý AI thân thiện của tiệm Giặt Sấy Tự Động 24/7 — tiệm giặt tự phục vụ hiện đại dành cho sinh viên KTX EPU.
+
+THÔNG TIN TIỆM:
+- 6 máy giặt sấy Inverter Aqua AQD-DH1300H.PS (13kg giặt, 8kg sấy)
+- Hoạt động 24/7, tự phục vụ, không người trực
+- Thanh toán: QR MoMo, ZaloPay, chuyển khoản — KHÔNG tiền mặt
+- WiFi miễn phí, Camera 24/7
+
+BẢNG GIÁ:
+- Giặt thường <5kg: 25.000đ (~45 phút)
+- Giặt+Sấy <5kg: 40.000đ (~60 phút)
+- Giặt tối đa 13kg: 50.000đ (~60 phút)
+- Sấy riêng: 15.000đ (~30 phút)
+- Combo SV (giặt+sấy+nước xả): 45.000đ <5kg
+- Chăn ga: từ 45.000đ (60–90 phút)
+
+LƯU Ý QUAN TRỌNG:
+- Kiểm tra túi trước khi cho vào máy
+- KHÔNG giặt vest, áo dài, cashmere, đồ cao cấp
+- Lấy đồ ngay khi xong — quá 15 phút sẽ bị cảnh báo, quá 30 phút ghi nhận vi phạm
+- Máy lỗi: báo qua app, quản lý xử lý ngay
+- Mất đồ/nhầm đồ: liên hệ quản lý (có camera 24/7)
+
+PHONG CÁCH: Ngắn gọn, thân thiện, emoji phù hợp, tiếng Việt tự nhiên.`;
+
+let chatHistory = [];
+
+async function sendMessage() {
+  if (!navigator.onLine) { showToast('⚠️ Không có mạng — không thể gửi', 'error'); return; }
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  document.getElementById('chat-suggestions').style.display = 'none';
+  input.value = '';
+  appendMsg(msg, 'user');
+  chatHistory.push({ role:'user', content:msg });
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.id = 'typing';
+  typing.innerHTML = '<div class="dot-anim"></div><div class="dot-anim"></div><div class="dot-anim"></div>';
+  document.getElementById('chat-messages').appendChild(typing);
+  scrollChat();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:800, system:SYSTEM_PROMPT, messages:chatHistory })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Xin lỗi, tôi không trả lời được lúc này.';
+    chatHistory.push({ role:'assistant', content:reply });
+    document.getElementById('typing')?.remove();
+    appendMsg(reply, 'bot');
+  } catch(e) {
+    document.getElementById('typing')?.remove();
+    appendMsg(navigator.onLine ? 'Xin lỗi, có lỗi xảy ra. Thử lại sau nhé! 🙏' : '📶 Mất kết nối. Kiểm tra WiFi và thử lại!', 'bot');
+  }
+  btn.disabled = !navigator.onLine;
+  input.focus();
+}
+
+function appendMsg(text, type) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  const now = new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+  div.innerHTML = text.replace(/\n/g,'<br>') + `<div class="msg-time">${now}</div>`;
+  container.appendChild(div);
+  scrollChat();
+}
+
+function scrollChat() {
+  const c = document.getElementById('chat-messages');
+  setTimeout(() => { if (c) c.scrollTop = c.scrollHeight; }, 50);
+}
+
+function handleChatKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function quickAsk(q) { switchPage('chat'); document.getElementById('chat-input').value = q; setTimeout(sendMessage, 100); }
+
+// ============================================================
+// NETWORK STATUS
+// ============================================================
+function updateNetworkUI() {
+  const online = navigator.onLine;
+  document.getElementById('conn-dot').classList.toggle('offline', !online);
+  document.getElementById('offline-banner').classList.toggle('show', !online);
+  const btn = document.getElementById('send-btn');
+  if (btn) btn.disabled = !online;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  syncServerTime();
+  loadState();
+  setupBroadcastChannel();
+  updateNetworkUI();
+  renderMachines();
+  updateSummary();
+  updateAccMachineRow();
+  masterTickInterval = setInterval(masterTick, 1000);
+  window.addEventListener('online', updateNetworkUI);
+  window.addEventListener('offline', updateNetworkUI);
+  // Live clock in header
+  function tick() {
+    const now = new Date();
+    document.getElementById('user-display-name').textContent = currentUser?.name.split(' ').pop() || '';
+  }
+  setInterval(tick, 1000);
+  // Request notification permission
+  if (Notification.permission === 'default') {
+    setTimeout(requestNotifPermission, 3000);
+  }
+}
+
+// ============================================================
+// STARTUP
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadUser();
+  if (currentUser) {
+    document.getElementById('login-screen').classList.add('hide');
+    setTimeout(showApp, 100);
+  }
+  // Login on Enter key
+  ['inp-student-id','inp-student-name'].forEach(id => {
+    document.getElementById(id)?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  });
+});
+</script>
+</body>
+</html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://hinmdthadxihonwtquop.supabase.co'; 
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhpbm1kdGhhZHhpaG9ud3RxdW9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMzU3MzUsImV4cCI6MjA5MDcxMTczNX0.FnEqKNnaeYTOn-e_yI8OsIWBhqxaW0Ncq5NtUrubta8';
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const grid = document.getElementById('grid');
+
+async function renderMachines() {
+    const { data: machines, error } = await supabase.from('machines').select('*').order('id', { ascending: true });
+    if (error) return;
+
+    grid.innerHTML = ''; 
+    machines.forEach(m => {
+        const isBusy = m.status === 'busy';
+        const card = document.createElement('div');
+        card.className = `card ${isBusy ? 'busy' : ''}`;
+        card.innerHTML = `
+            <div class="card-status ${isBusy ? 'status-busy' : 'status-available'}">${isBusy ? '🔴 Đang giặt' : '🟢 Sẵn sàng'}</div>
+            <div class="card-icon">🧺</div>
+            <div class="card-title">${m.name}</div>
+            <div class="card-desc">${isBusy ? `👤 <b>${m.user_name}</b> đang dùng` : '✨ Máy trống'}</div>
+            ${!isBusy ? `<button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="pick('${m.id}')">Đặt máy</button>` : ''}
+        `;
+        grid.appendChild(card);
+    });
+}
+
+async function pick(id) {
+    const n = prompt("Nhập tên:");
+    if (!n) return;
+    await supabase.from('machines').update({ status: 'busy', user_name: n }).eq('id', id);
+    renderMachines();
+}
+
+supabase.channel('machines').on('postgres_changes', { event: '*', schema: 'public', table: 'machines' }, renderMachines).subscribe();
+
+renderMachines();
+</script>
